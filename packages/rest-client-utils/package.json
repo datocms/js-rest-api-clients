@@ -1,6 +1,6 @@
 {
   "name": "@datocms/rest-client-utils",
-  "version": "6.10.1",
+  "version": "6.10.2",
   "description": "Utilities for DatoCMS REST API clients",
   "keywords": [
     "datocms",

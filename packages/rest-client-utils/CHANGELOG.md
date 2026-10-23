@@ -1,5 +1,11 @@
 # @datocms/rest-client-utils
 
+## 6.10.2
+
+### Patch Changes
+
+- 26689ae: Request logs (`LogLevel.BODY` and above) now print the request body exactly as sent, as compact JSON. Before, they printed an indented copy, which could be several times larger than the body the API received. Response bodies are still printed indented.
+
 ## 6.10.1
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@datocms/cma-client-browser",
-  "version": "6.1.0",
+  "version": "6.10.2",
   "description": "Browser client for DatoCMS REST Content Management API",
   "keywords": [
     "datocms",
@@ -39,7 +39,7 @@
   },
   "dependencies": {
     "@datocms/cma-client": "^6.1.0",
-    "@datocms/rest-client-utils": "^6.1.0"
+    "@datocms/rest-client-utils": "^6.10.2"
   },
   "scripts": {
     "build": "../../toolchain/generate/reExportEverything.ts cma-client-browser && ../../node_modules/.bin/biome check --write ./src/index.ts && tsc && tsc --project ./tsconfig.esm.json && echo '{\"type\":\"module\"}' > dist/esm/package.json && ts-node ./esbuild.ts",
