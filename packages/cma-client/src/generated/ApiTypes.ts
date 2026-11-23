@@ -2037,6 +2037,13 @@ export type PublicInfoIdentity = string;
  */
 export type PublicInfoType = 'public_info';
 /**
+ * An integer color channel value (0-255)
+ *
+ * This interface was referenced by `Site`'s JSON-Schema
+ * via the `definition` "theme_color_channel".
+ */
+export type SiteThemeColorChannel = number;
+/**
  * ID of site
  *
  * This interface was referenced by `DailyUsage`'s JSON-Schema
@@ -7204,7 +7211,7 @@ export type FieldUpdateSchemaStableShell = {
   fieldset?: null | FieldsetData;
 };
 /**
- * Fields can be organized and grouped into fieldset to better present them to editors.
+ * Fields can be organized and grouped into fieldset to better present them to editors. Only models can have fieldsets: block models can't.
  *
  * This interface was referenced by `DatoApi`'s JSON-Schema
  * via the `definition` "fieldset".
@@ -11360,128 +11367,9 @@ export type PublicInfo = {
    */
   custom_i18n_messages_template_url: null | string;
   /**
-   * Specifies the color-scheme for the project. For monochromatic themes the response only includes type and hue — frontends must derive the palette from the hue. For custom themes the primary_color, light_color, accent_color, and dark_color fields are returned.
+   * Specifies the color-scheme for the project. The shape depends on the `type` (discriminated union): a monochromatic theme has a hue, a brand color and a navbar lightness, and a custom theme has a color palette.
    */
-  theme: {
-    /**
-     * Whether the project is using a custom color palette or a monochromatic one derived from a hue.
-     */
-    type: 'custom' | 'monochromatic';
-    /**
-     * If the type is monochromatic, the value will fall between 0 and 359. If it's not, the value will be null.
-     */
-    hue: number | null;
-    /**
-     * An integer color channel value (0-255)
-     */
-    color_channel?: number;
-    /**
-     * An RGBA color value
-     */
-    color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-      [k: string]: unknown;
-    };
-    /**
-     * An RGBA color value
-     */
-    primary_color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-    };
-    /**
-     * An RGBA color value
-     */
-    light_color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-    };
-    /**
-     * An RGBA color value
-     */
-    accent_color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-    };
-    /**
-     * An RGBA color value
-     */
-    dark_color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-    };
-  };
+  theme: PublicInfoMonochromaticTheme | PublicInfoCustomTheme;
   /**
    * Additional information (only returned on authenticated requests)
    */
@@ -11514,6 +11402,99 @@ export type PublicInfo = {
   };
 };
 export type PublicInfoSelfTargetSchema = PublicInfo;
+/**
+ * A monochromatic theme: the interface derives an accessible color palette from one hue.
+ *
+ * This interface was referenced by `PublicInfo`'s JSON-Schema
+ * via the `definition` "monochromatic_theme".
+ */
+export type PublicInfoMonochromaticTheme = {
+  /**
+   * Always `monochromatic` for this theme.
+   */
+  type: 'monochromatic';
+  /**
+   * The hue of the color palette, from 0 to 359. If the theme is set with a brand_color, the hue is derived from it.
+   */
+  hue: number;
+  /**
+   * The brand color: the color that the interface derives from. If it is omitted, it is a color of the hue. If you send it, the hue is derived from it. The alpha channel must be 255.
+   */
+  brand_color: {
+    red: SiteThemeColorChannel;
+    green: SiteThemeColorChannel;
+    blue: SiteThemeColorChannel;
+    alpha: SiteThemeColorChannel;
+  };
+  /**
+   * Lightness of the navigation bar, from 0 to 1. If it is omitted, the value is 0.5.
+   */
+  navbar_lightness: number;
+  /**
+   * Scale of the logo, from 0.7 to 1.4. If it is omitted, the value is 1.
+   */
+  logo_scale: number;
+  /**
+   * Whether the logo is shown in one color. If it is omitted, the value is false.
+   */
+  logo_mono: boolean;
+};
+/**
+ * A custom theme: the interface uses a color palette that the user supplied. Custom color palettes are deprecated.
+ *
+ * This interface was referenced by `PublicInfo`'s JSON-Schema
+ * via the `definition` "custom_theme".
+ */
+export type PublicInfoCustomTheme = {
+  /**
+   * Always `custom` for this theme.
+   */
+  type: 'custom';
+  /**
+   * An RGBA color value
+   */
+  primary_color: {
+    red: SiteThemeColorChannel;
+    green: SiteThemeColorChannel;
+    blue: SiteThemeColorChannel;
+    alpha: SiteThemeColorChannel;
+  };
+  /**
+   * An RGBA color value
+   */
+  light_color: {
+    red: SiteThemeColorChannel;
+    green: SiteThemeColorChannel;
+    blue: SiteThemeColorChannel;
+    alpha: SiteThemeColorChannel;
+  };
+  /**
+   * An RGBA color value
+   */
+  accent_color: {
+    red: SiteThemeColorChannel;
+    green: SiteThemeColorChannel;
+    blue: SiteThemeColorChannel;
+    alpha: SiteThemeColorChannel;
+  };
+  /**
+   * An RGBA color value
+   */
+  dark_color: {
+    red: SiteThemeColorChannel;
+    green: SiteThemeColorChannel;
+    blue: SiteThemeColorChannel;
+    alpha: SiteThemeColorChannel;
+  };
+  /**
+   * Scale of the logo, from 0.7 to 1.4. If it is omitted, the value is 1.
+   */
+  logo_scale: number;
+  /**
+   * Whether the logo is shown in one color. If it is omitted, the value is false.
+   */
+  logo_mono: boolean;
+};
 /**
  * JSON API data
  *
@@ -11552,128 +11533,9 @@ export type PublicInfoAttributes = {
    */
   custom_i18n_messages_template_url: null | string;
   /**
-   * Specifies the color-scheme for the project. For monochromatic themes the response only includes type and hue — frontends must derive the palette from the hue. For custom themes the primary_color, light_color, accent_color, and dark_color fields are returned.
+   * Specifies the color-scheme for the project. The shape depends on the `type` (discriminated union): a monochromatic theme has a hue, a brand color and a navbar lightness, and a custom theme has a color palette.
    */
-  theme: {
-    /**
-     * Whether the project is using a custom color palette or a monochromatic one derived from a hue.
-     */
-    type: 'custom' | 'monochromatic';
-    /**
-     * If the type is monochromatic, the value will fall between 0 and 359. If it's not, the value will be null.
-     */
-    hue: number | null;
-    /**
-     * An integer color channel value (0-255)
-     */
-    color_channel?: number;
-    /**
-     * An RGBA color value
-     */
-    color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-      [k: string]: unknown;
-    };
-    /**
-     * An RGBA color value
-     */
-    primary_color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-    };
-    /**
-     * An RGBA color value
-     */
-    light_color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-    };
-    /**
-     * An RGBA color value
-     */
-    accent_color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-    };
-    /**
-     * An RGBA color value
-     */
-    dark_color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-    };
-  };
+  theme: PublicInfoMonochromaticTheme | PublicInfoCustomTheme;
   /**
    * Additional information (only returned on authenticated requests)
    */
@@ -12039,131 +11901,9 @@ export type Site = {
     };
   };
   /**
-   * Specifies the theme to use in administrative area. For monochromatic themes the response only includes type, hue, and logo — frontends must derive the palette from the hue. For custom themes the primary_color, light_color, accent_color, and dark_color fields are returned.
+   * Specifies the theme to use in administrative area. The shape depends on the `type` (discriminated union): a monochromatic theme has a hue, a brand color and a navbar lightness, and a custom theme has a color palette.
    */
-  theme: {
-    /**
-     * If type is monochromatic, the hue will determine the color palette. Dark color is a legacy property, and it won't be used on the interface
-     */
-    type: 'custom' | 'monochromatic';
-    /**
-     * If the type is monochromatic, the value will fall between 0 and 359. If it's not, the value will be null.
-     */
-    hue: number | null;
-    /**
-     * An integer color channel value (0-255)
-     */
-    color_channel?: number;
-    /**
-     * An RGBA color value
-     */
-    color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-    };
-    /**
-     * An RGBA color value
-     */
-    primary_color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-    };
-    /**
-     * An RGBA color value
-     */
-    light_color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-    };
-    /**
-     * An RGBA color value
-     */
-    accent_color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-    };
-    /**
-     * An RGBA color value
-     */
-    dark_color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-    };
-    /**
-     * The upload ID that is used as the logo for the project
-     */
-    logo: string | null;
-  };
+  theme: SiteMonochromaticTheme | SiteCustomTheme;
   /**
    * Specifies default global settings
    */
@@ -12221,6 +11961,107 @@ export type SiteActivateImprovedItemsListingTargetSchema = Site;
 export type SiteActivateMillisecondsInDatetimeTargetSchema = Site;
 export type SiteActivateNonLocalizedFocalPointsTargetSchema = Site;
 export type SiteUpdateAssetsCdnDefaultSettingsTargetSchema = Site;
+/**
+ * A monochromatic theme: the interface derives an accessible color palette from one hue.
+ *
+ * This interface was referenced by `Site`'s JSON-Schema
+ * via the `definition` "monochromatic_theme".
+ */
+export type SiteMonochromaticTheme = {
+  /**
+   * Always `monochromatic` for this theme.
+   */
+  type: 'monochromatic';
+  /**
+   * The hue of the color palette, from 0 to 359. If the theme is set with a brand_color, the hue is derived from it.
+   */
+  hue: number;
+  /**
+   * The brand color: the color that the interface derives from. If it is omitted, it is a color of the hue. If you send it, the hue is derived from it. The alpha channel must be 255.
+   */
+  brand_color: {
+    red: SiteThemeColorChannel;
+    green: SiteThemeColorChannel;
+    blue: SiteThemeColorChannel;
+    alpha: SiteThemeColorChannel;
+  };
+  /**
+   * Lightness of the navigation bar, from 0 to 1. If it is omitted, the value is 0.5.
+   */
+  navbar_lightness: number;
+  /**
+   * Scale of the logo, from 0.7 to 1.4. If it is omitted, the value is 1.
+   */
+  logo_scale: number;
+  /**
+   * Whether the logo is shown in one color. If it is omitted, the value is false.
+   */
+  logo_mono: boolean;
+  /**
+   * The upload ID that is used as the logo for the project
+   */
+  logo: string | null;
+};
+/**
+ * A custom theme: the interface uses a color palette that the user supplied. Custom color palettes are deprecated. The dark color is a legacy property: the interface does not use it.
+ *
+ * This interface was referenced by `Site`'s JSON-Schema
+ * via the `definition` "custom_theme".
+ */
+export type SiteCustomTheme = {
+  /**
+   * Always `custom` for this theme.
+   */
+  type: 'custom';
+  /**
+   * An RGBA color value
+   */
+  primary_color: {
+    red: SiteThemeColorChannel;
+    green: SiteThemeColorChannel;
+    blue: SiteThemeColorChannel;
+    alpha: SiteThemeColorChannel;
+  };
+  /**
+   * An RGBA color value
+   */
+  light_color: {
+    red: SiteThemeColorChannel;
+    green: SiteThemeColorChannel;
+    blue: SiteThemeColorChannel;
+    alpha: SiteThemeColorChannel;
+  };
+  /**
+   * An RGBA color value
+   */
+  accent_color: {
+    red: SiteThemeColorChannel;
+    green: SiteThemeColorChannel;
+    blue: SiteThemeColorChannel;
+    alpha: SiteThemeColorChannel;
+  };
+  /**
+   * An RGBA color value
+   */
+  dark_color: {
+    red: SiteThemeColorChannel;
+    green: SiteThemeColorChannel;
+    blue: SiteThemeColorChannel;
+    alpha: SiteThemeColorChannel;
+  };
+  /**
+   * Scale of the logo, from 0.7 to 1.4. If it is omitted, the value is 1.
+   */
+  logo_scale: number;
+  /**
+   * Whether the logo is shown in one color. If it is omitted, the value is false.
+   */
+  logo_mono: boolean;
+  /**
+   * The upload ID that is used as the logo for the project
+   */
+  logo: string | null;
+};
 /**
  * Meta attributes
  *
@@ -12386,131 +12227,9 @@ export type SiteAttributes = {
     };
   };
   /**
-   * Specifies the theme to use in administrative area. For monochromatic themes the response only includes type, hue, and logo — frontends must derive the palette from the hue. For custom themes the primary_color, light_color, accent_color, and dark_color fields are returned.
+   * Specifies the theme to use in administrative area. The shape depends on the `type` (discriminated union): a monochromatic theme has a hue, a brand color and a navbar lightness, and a custom theme has a color palette.
    */
-  theme: {
-    /**
-     * If type is monochromatic, the hue will determine the color palette. Dark color is a legacy property, and it won't be used on the interface
-     */
-    type: 'custom' | 'monochromatic';
-    /**
-     * If the type is monochromatic, the value will fall between 0 and 359. If it's not, the value will be null.
-     */
-    hue: number | null;
-    /**
-     * An integer color channel value (0-255)
-     */
-    color_channel?: number;
-    /**
-     * An RGBA color value
-     */
-    color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-    };
-    /**
-     * An RGBA color value
-     */
-    primary_color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-    };
-    /**
-     * An RGBA color value
-     */
-    light_color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-    };
-    /**
-     * An RGBA color value
-     */
-    accent_color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-    };
-    /**
-     * An RGBA color value
-     */
-    dark_color?: {
-      /**
-       * An integer color channel value (0-255)
-       */
-      red: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      green: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      blue: number;
-      /**
-       * An integer color channel value (0-255)
-       */
-      alpha: number;
-    };
-    /**
-     * The upload ID that is used as the logo for the project
-     */
-    logo: string | null;
-  };
+  theme: SiteMonochromaticTheme | SiteCustomTheme;
   /**
    * Specifies default global settings
    */
@@ -12560,6 +12279,18 @@ export type SiteRelationships = {
    * The list item types for the site
    */
   item_types: ItemTypeData[];
+};
+/**
+ * An RGBA color value
+ *
+ * This interface was referenced by `Site`'s JSON-Schema
+ * via the `definition` "theme_color".
+ */
+export type SiteThemeColor = {
+  red: SiteThemeColorChannel;
+  green: SiteThemeColorChannel;
+  blue: SiteThemeColorChannel;
+  alpha: SiteThemeColorChannel;
 };
 /**
  * This interface was referenced by `Site`'s JSON-Schema
@@ -12622,13 +12353,34 @@ export type SiteUpdateSchema = {
          */
         type: 'monochromatic';
         /**
-         * If the type is monochromatic, the value will fall between 0 and 359. If it's not, the value will be null.
+         * The hue of the color palette, from 0 to 359. If the theme is set with a brand_color, the hue is derived from it.
          */
-        hue: number | null;
+        hue?: number;
         /**
          * The upload ID that is used as the logo for the project
          */
         logo: string | null;
+        /**
+         * The brand color: the color that the interface derives from. If it is omitted, it is a color of the hue. If you send it, the hue is derived from it. The alpha channel must be 255.
+         */
+        brand_color?: {
+          red: SiteThemeColorChannel;
+          green: SiteThemeColorChannel;
+          blue: SiteThemeColorChannel;
+          alpha: SiteThemeColorChannel;
+        };
+        /**
+         * Lightness of the navigation bar, from 0 to 1. If it is omitted, the value is 0.5.
+         */
+        navbar_lightness?: number;
+        /**
+         * Scale of the logo, from 0.7 to 1.4. If it is omitted, the value is 1.
+         */
+        logo_scale?: number;
+        /**
+         * Whether the logo is shown in one color. If it is omitted, the value is false.
+         */
+        logo_mono?: boolean;
         [k: string]: unknown;
       }
     | {
@@ -12644,86 +12396,46 @@ export type SiteUpdateSchema = {
          * An RGBA color value
          */
         primary_color: {
-          /**
-           * An integer color channel value (0-255)
-           */
-          red: number;
-          /**
-           * An integer color channel value (0-255)
-           */
-          green: number;
-          /**
-           * An integer color channel value (0-255)
-           */
-          blue: number;
-          /**
-           * An integer color channel value (0-255)
-           */
-          alpha: number;
+          red: SiteThemeColorChannel;
+          green: SiteThemeColorChannel;
+          blue: SiteThemeColorChannel;
+          alpha: SiteThemeColorChannel;
         };
         /**
          * An RGBA color value
          */
         light_color: {
-          /**
-           * An integer color channel value (0-255)
-           */
-          red: number;
-          /**
-           * An integer color channel value (0-255)
-           */
-          green: number;
-          /**
-           * An integer color channel value (0-255)
-           */
-          blue: number;
-          /**
-           * An integer color channel value (0-255)
-           */
-          alpha: number;
+          red: SiteThemeColorChannel;
+          green: SiteThemeColorChannel;
+          blue: SiteThemeColorChannel;
+          alpha: SiteThemeColorChannel;
         };
         /**
          * An RGBA color value
          */
         accent_color: {
-          /**
-           * An integer color channel value (0-255)
-           */
-          red: number;
-          /**
-           * An integer color channel value (0-255)
-           */
-          green: number;
-          /**
-           * An integer color channel value (0-255)
-           */
-          blue: number;
-          /**
-           * An integer color channel value (0-255)
-           */
-          alpha: number;
+          red: SiteThemeColorChannel;
+          green: SiteThemeColorChannel;
+          blue: SiteThemeColorChannel;
+          alpha: SiteThemeColorChannel;
         };
         /**
          * An RGBA color value
          */
         dark_color?: {
-          /**
-           * An integer color channel value (0-255)
-           */
-          red: number;
-          /**
-           * An integer color channel value (0-255)
-           */
-          green: number;
-          /**
-           * An integer color channel value (0-255)
-           */
-          blue: number;
-          /**
-           * An integer color channel value (0-255)
-           */
-          alpha: number;
+          red: SiteThemeColorChannel;
+          green: SiteThemeColorChannel;
+          blue: SiteThemeColorChannel;
+          alpha: SiteThemeColorChannel;
         };
+        /**
+         * Scale of the logo, from 0.7 to 1.4. If it is omitted, the value is 1.
+         */
+        logo_scale?: number;
+        /**
+         * Whether the logo is shown in one color. If it is omitted, the value is false.
+         */
+        logo_mono?: boolean;
         [k: string]: unknown;
       };
   /**
