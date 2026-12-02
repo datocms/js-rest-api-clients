@@ -1552,6 +1552,27 @@ export type SiteMeta = {
    * True if the site requires 2FA to enter
    */
   require_2fa: boolean;
+  /**
+   * The favicon of the primary environment of the project, or null when the project has no favicon
+   */
+  favicon: null | {
+    /**
+     * The URL of the favicon file
+     */
+    url: string;
+    /**
+     * The format of the favicon file
+     */
+    format: null | string;
+    /**
+     * The width of the favicon in pixels
+     */
+    width: null | number;
+    /**
+     * The height of the favicon in pixels
+     */
+    height: null | number;
+  };
   owner:
     | {
         /**
@@ -2893,6 +2914,9 @@ export type PerSitePricingBillingProfile = {
     card_expiry_year: number;
     address_line: string;
     city: string;
+    /**
+     * Billing email addresses, separated by commas
+     */
     email: string;
     country: string;
     state: string;
@@ -2942,6 +2966,9 @@ export type PerSitePricingBillingProfileAttributes = {
     card_expiry_year: number;
     address_line: string;
     city: string;
+    /**
+     * Billing email addresses, separated by commas
+     */
     email: string;
     country: string;
     state: string;
@@ -2992,6 +3019,9 @@ export type PerSitePricingBillingProfileUpdateInfoSchema = {
     company: null | string;
     address_line: string;
     city: string;
+    /**
+     * Billing email addresses, separated by commas
+     */
     email: string;
     country: string;
     state: string;
@@ -3029,6 +3059,9 @@ export type PerOwnerPricingBillingProfile = {
     card_expiry_year: number;
     address_line: string;
     city: string;
+    /**
+     * Billing email addresses, separated by commas
+     */
     email: string;
     country: string;
     state: string;
@@ -3078,6 +3111,9 @@ export type PerOwnerPricingBillingProfileAttributes = {
     card_expiry_year: number;
     address_line: string;
     city: string;
+    /**
+     * Billing email addresses, separated by commas
+     */
     email: string;
     country: string;
     state: string;
@@ -3122,6 +3158,9 @@ export type PerOwnerPricingBillingProfileUpdateInfoSchema = {
     company: null | string;
     address_line: string;
     city: string;
+    /**
+     * Billing email addresses, separated by commas
+     */
     email: string;
     country: string;
     state: string;
