@@ -135,6 +135,7 @@ export default class Site extends BaseResource {
           'internal_subdomain',
           'main_locale',
           'theme_hue',
+          'theme',
           'template',
         ],
         relationships: [],
