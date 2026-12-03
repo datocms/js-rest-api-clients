@@ -59,10 +59,17 @@ export function buildBlockRecord<
     body.item_type?.id ??
     data.relationships?.item_type?.data?.id;
 
-  if (itemTypeId === undefined) return data;
+  const normalized = {
+    ...data,
+    attributes: data.attributes ?? {},
+  };
+
+  if (itemTypeId === undefined) {
+    return normalized as NewBlockInRequest<NoInfer<D>>;
+  }
 
   return {
-    ...data,
+    ...normalized,
     __itemTypeId: itemTypeId,
   } as NewBlockInRequest<NoInfer<D>>;
 }
