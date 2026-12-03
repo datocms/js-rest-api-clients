@@ -2938,6 +2938,24 @@ export type SiteCreateSchema = {
        */
       theme_hue?: number;
       /**
+       * The monochromatic theme of the project. It wins over `theme_hue`. It is ignored when you pass a `template`: the project then takes the theme of the template
+       */
+      theme?: {
+        /**
+         * The brand color: the color of the primary button
+         */
+        brand_color: {
+          red: number;
+          green: number;
+          blue: number;
+          alpha: number;
+        };
+        /**
+         * The lightness of the navigation bar (from 0 to 1). The default is 0.5
+         */
+        navbar_lightness?: number;
+      };
+      /**
        * Site template
        */
       template?: string | null;
