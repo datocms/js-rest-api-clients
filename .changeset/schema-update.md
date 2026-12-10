@@ -3,4 +3,4 @@
 "@datocms/dashboard-client": minor
 ---
 
-Sync generated code with the latest DatoCMS API schema (ApiTypes, RawApiTypes, Site, resources)
+Sync generated code with the latest DatoCMS API schema (ApiTypes, AuditLogEvent, RawApiTypes, Site, resources)

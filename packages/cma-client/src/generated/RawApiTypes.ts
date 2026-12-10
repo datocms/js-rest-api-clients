@@ -955,7 +955,7 @@ export type ItemInstancesHrefSchema<
      */
     query?: string;
     /**
-     * Filter by record fields. Meta fields (like `_published_at`, `_status`, `_creator`) can be used in most cases. Model-specific fields (like `title`, `name`) require `filter[type]` to specify a single model, and only work with models (not block models). Same syntax as [GraphQL API records filters](/docs/content-delivery-api/filtering-records): use square brackets to indicate nesting levels. E.g. `filter[fields][parent][eq]=<ID_VALUE>`. Use snake_case for field names. The `_creator` meta filter is CMA-only (not available via the GraphQL API) and accepts polymorphic creator references in the form `{ "type": "user" | "account" | "organization" | "sso_user" | "access_token", "id": "<ID>" }`. If `locale` is defined, search within that locale. Otherwise environment's main locale will be used.
+     * Filter by record fields. Meta fields (like `_published_at`, `_status`, `_creator`) can be used in most cases. Model-specific fields (like `title`, `name`) require `filter[type]` to specify a single model, and only work with models (not block models). Same syntax as [GraphQL API records filters](/docs/content-delivery-api/filtering-records): use square brackets to indicate nesting levels. E.g. `filter[fields][parent][eq]=<ID_VALUE>`. Use snake_case for field names. The `_creator` meta filter is CMA-only (not available via the GraphQL API) and accepts polymorphic creator references in the form `{ "type": "user" | "account" | "organization" | "sso_user" | "access_token", "id": "<ID>" }`. The `_locales` meta filter finds the records that have the given locales, and also works without `filter[type]`: e.g. `filter[fields][_locales][any_in][]=it`. The records of a model that requires all locales have every locale of the environment. If `locale` is defined, search within that locale. Otherwise environment's main locale will be used.
      */
     fields?: ToItemHrefSchemaField<D>;
     /**
@@ -3778,9 +3778,17 @@ export type AuditLogEventQuerySchema = {
        */
       filter?: string;
       /**
-       * Set this value to get remaining results, if a meta.next_token was returned in the previous query response
+       * Set this value to get the older results, if a meta.next_token was returned in a previous query response
        */
       next_token?: string;
+      /**
+       * Set this value to get the newer results, if a meta.prev_token was returned in a previous query response. Cannot be used together with next_token or starting_at_id
+       */
+      prev_token?: string;
+      /**
+       * Only return the event with this ID and the events older than it. The ID is not case sensitive. Cannot be used together with next_token or prev_token
+       */
+      starting_at_id?: string;
       /**
        * Whether a detailed log complete with full request and response payload must be returned or not
        */
@@ -3796,11 +3804,15 @@ export type AuditLogEventQueryTargetSchema = {
   data: AuditLogEvent[];
   meta: {
     /**
-     * If the response request exceeds the response payload limit DatoCMS will set this value in the response. If set, you can use that this value in the subsequent request to get the remaining results
+     * If there can be older results, DatoCMS sets this value in the response. Use it as next_token in the subsequent request to get them
      */
     next_token: null | string;
     /**
-     * Events are searched from the most recent backwards. When a next_token is returned, this is the ISO 8601 datetime the search has reached so far: all events that occurred after it have already been examined, and the remaining results are older. Null when the search is complete
+     * If there can be newer results, DatoCMS sets this value in the response. Use it as prev_token in the subsequent request to get them. Null when the query has no next_token, prev_token or starting_at_id, because it starts from the most recent event. Also null when the filter has a condition on id that the tokens do not support
+     */
+    prev_token: null | string;
+    /**
+     * Events are searched from the most recent backwards. When a next_token is returned, this is the ISO 8601 datetime the search has reached so far: all events that occurred after it have already been examined, and the remaining results are older. With prev_token, the search goes forward instead, and the remaining results are newer. Null when the search is complete
      */
     scanned_until: null | string;
   };

@@ -457,6 +457,8 @@
             "before",
             "filter",
             "next_token",
+            "prev_token",
+            "starting_at_id",
             "detailed_log"
           ],
           "relationships": []

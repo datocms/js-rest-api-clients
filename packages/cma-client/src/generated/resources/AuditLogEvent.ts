@@ -18,7 +18,15 @@ export default class AuditLogEvent extends BaseResource {
     return this.rawQuery(
       Utils.serializeRequestBody<RawApiTypes.AuditLogEventQuerySchema>(body, {
         type: 'audit_log_query',
-        attributes: ['since', 'before', 'filter', 'next_token', 'detailed_log'],
+        attributes: [
+          'since',
+          'before',
+          'filter',
+          'next_token',
+          'prev_token',
+          'starting_at_id',
+          'detailed_log',
+        ],
         relationships: [],
       }),
     ).then((body) =>
