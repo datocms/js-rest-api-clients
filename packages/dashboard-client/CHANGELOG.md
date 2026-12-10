@@ -1,5 +1,11 @@
 # @datocms/dashboard-client
 
+## 6.11.0
+
+### Minor Changes
+
+- e5a6999: Sync generated code with the latest DatoCMS API schema (ApiTypes, AuditLogEvent, RawApiTypes, Site, resources)
+
 ## 6.10.0
 
 ### Minor Changes
