@@ -10,6 +10,10 @@ describe('role', () => {
         (environment) => environment.meta.primary,
       )!.id;
 
+    // A new project comes with default roles: count them, as their number
+    // is a choice of the API.
+    const defaultRoles = await client.roles.list();
+
     const role = await client.roles.create({
       name: 'Translator',
       positive_item_type_permissions: [
@@ -71,7 +75,7 @@ describe('role', () => {
     expect(foundRole.id).toEqual(role.id);
 
     const allRoles = await client.roles.list();
-    expect(allRoles).toHaveLength(3);
+    expect(allRoles).toHaveLength(defaultRoles.length + 1);
 
     const updatedRole = await client.roles.update(role, {
       ...role,
@@ -174,6 +178,6 @@ describe('role', () => {
     ).toContain('read');
 
     await client.roles.destroy(role);
-    expect(await client.roles.list()).toHaveLength(2);
+    expect(await client.roles.list()).toHaveLength(defaultRoles.length);
   });
 });

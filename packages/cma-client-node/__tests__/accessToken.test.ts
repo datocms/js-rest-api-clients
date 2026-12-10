@@ -8,6 +8,10 @@ describe('Access tokens', () => {
       name: 'Translator',
     });
 
+    // A new project comes with default tokens: count them, as their number
+    // is a choice of the API.
+    const defaultTokens = await client.accessTokens.list();
+
     const token = await client.accessTokens.create({
       name: 'Translator token',
       can_access_cda: true,
@@ -23,7 +27,7 @@ describe('Access tokens', () => {
     expect(foundAccessToken.id).toEqual(token.id);
 
     const allAccessToken = await client.accessTokens.list();
-    expect(allAccessToken).toHaveLength(2);
+    expect(allAccessToken).toHaveLength(defaultTokens.length + 1);
 
     const updatedToken = await client.accessTokens.update(token, {
       name: 'Updated',
@@ -34,6 +38,6 @@ describe('Access tokens', () => {
     expect(updatedToken.name).toEqual('Updated');
 
     await client.accessTokens.destroy(token);
-    expect(await client.accessTokens.list()).toHaveLength(1);
+    expect(await client.accessTokens.list()).toHaveLength(defaultTokens.length);
   });
 });
