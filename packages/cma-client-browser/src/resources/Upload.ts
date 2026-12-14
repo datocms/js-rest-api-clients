@@ -81,11 +81,15 @@ export default class Upload extends Resources.Upload {
   /**
    * Updates an upload asset using a browser File/Blob object
    *
+   * Pass `{ replace_strategy: 'keep_url' }` as `queryParams` to keep the URL
+   * of the asset.
+   *
    * Read more: https://www.datocms.com/docs/content-management-api/resources/upload/update
    */
   updateFromFileOrBlob(
     uploadId: string | ApiTypes.UploadData,
     body: UpdateUploadFromFileOrBlobSchema,
+    queryParams?: ApiTypes.UploadUpdateHrefSchema,
   ): CancelablePromise<ApiTypes.Upload> {
     let isCanceledBeforeUpload = false;
     let uploadPromise: CancelablePromise<string> | undefined;
@@ -109,7 +113,7 @@ export default class Upload extends Resources.Upload {
           onProgress({ type: 'CREATING_UPLOAD_OBJECT' });
         }
 
-        return this.update(uploadId, { ...other, path });
+        return this.update(uploadId, { ...other, path }, queryParams);
       },
       () => {
         if (uploadPromise) {
