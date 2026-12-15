@@ -192,11 +192,15 @@ export default class Upload extends Resources.Upload {
   /**
    * Replaces asset of an upload entity with a local file path
    *
+   * Pass `{ replace_strategy: 'keep_url' }` as `queryParams` to keep the URL
+   * of the asset.
+   *
    * Read more: https://www.datocms.com/docs/content-management-api/resources/upload/update
    */
   updateFromLocalFile(
     uploadId: string | ApiTypes.UploadData,
     body: UpdateUploadFromLocalFileSchema,
+    queryParams?: ApiTypes.UploadUpdateHrefSchema,
   ): CancelablePromise<ApiTypes.Upload> {
     let isCanceledBeforeUpload = false;
     let runningPromise: CancelablePromise<string> | undefined;
@@ -220,7 +224,7 @@ export default class Upload extends Resources.Upload {
           onProgress({ type: 'CREATING_UPLOAD_OBJECT' });
         }
 
-        return await this.update(uploadId, { ...other, path });
+        return await this.update(uploadId, { ...other, path }, queryParams);
       },
       () => {
         if (runningPromise) {
@@ -233,13 +237,17 @@ export default class Upload extends Resources.Upload {
   }
 
   /**
-   * Create a new upload from a remote URL
+   * Replaces asset of an upload entity with a file from a remote URL
+   *
+   * Pass `{ replace_strategy: 'keep_url' }` as `queryParams` to keep the URL
+   * of the asset.
    *
    * Read more: https://www.datocms.com/docs/content-management-api/resources/upload/update
    */
   updateFromUrl(
     uploadId: string | ApiTypes.UploadData,
     body: UpdateUploadFromUrlSchema,
+    queryParams?: ApiTypes.UploadUpdateHrefSchema,
   ): CancelablePromise<ApiTypes.Upload> {
     let isCanceled = false;
     let downloadPromise: CancelablePromise<DownloadResult> | undefined;
@@ -265,11 +273,15 @@ export default class Upload extends Resources.Upload {
             throw new CanceledPromiseError();
           }
 
-          runningPromise = this.updateFromLocalFile(uploadId, {
-            localPath: filePath,
-            onProgress,
-            ...other,
-          });
+          runningPromise = this.updateFromLocalFile(
+            uploadId,
+            {
+              localPath: filePath,
+              onProgress,
+              ...other,
+            },
+            queryParams,
+          );
 
           const result = await runningPromise;
 

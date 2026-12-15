@@ -98,6 +98,23 @@ describe('upload', () => {
     expect(updatedUpload.width).toEqual(32);
   });
 
+  it.concurrent('replace the file and keep the URL', async () => {
+    const client = await generateNewCmaClient();
+
+    const upload = await client.uploads.createFromUrl({
+      url: 'https://www.datocms-assets.com/205/1525789775-dato.png',
+    });
+
+    const updatedUpload = await client.uploads.updateFromUrl(
+      upload,
+      { url: 'https://www.datocms-assets.com/205/1525789775-dato.png?w=32' },
+      { replace_strategy: 'keep_url' },
+    );
+
+    expect(updatedUpload.url).toEqual(upload.url);
+    expect(updatedUpload.width).toEqual(32);
+  });
+
   it.concurrent('references', async () => {
     const client = await generateNewCmaClient();
 
