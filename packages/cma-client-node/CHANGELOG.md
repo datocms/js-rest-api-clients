@@ -1,5 +1,11 @@
 # @datocms/cma-client-node
 
+## 6.12.0
+
+### Minor Changes
+
+- 4907639: `uploads.updateFromLocalFile()`, `uploads.updateFromUrl()` and `uploads.updateFromFileOrBlob()` take the query parameters of `uploads.update()` as a third argument, so that `{ replace_strategy: 'keep_url' }` replaces the file of an asset and keeps its URL
+
 ## 6.1.3
 
 ### Patch Changes
