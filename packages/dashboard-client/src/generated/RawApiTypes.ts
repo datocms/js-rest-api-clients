@@ -938,11 +938,15 @@ export type AccountCreateSchema = {
         source: string;
         medium: string;
         campaign?: string;
+        referrer?: string;
+        landing_page?: string;
       };
       latest_acquisition_method?: {
         source: string;
         medium: string;
         campaign?: string;
+        referrer?: string;
+        landing_page?: string;
       };
     };
   };
@@ -1133,6 +1137,11 @@ export type PerOwnerPricingPlanAttributes = {
         id: string;
         type: 'possibly_incompatible_countable_system_limit';
         limit: number;
+      }
+    | {
+        id: string;
+        type: 'allowlist_system_limit';
+        allowed_values: null | [string, ...string[]];
       }
     | {
         id: string;
@@ -1444,7 +1453,14 @@ export type PerOwnerPricingBillingProfileAttributes = {
     last_name: string;
     company: null | string;
     card_last_4: string;
-    next_billing_at: string;
+    /**
+     * When the subscription renews. Null when it does not renew
+     */
+    next_billing_at: null | string;
+    /**
+     * When the subscription ends, if its renewal has been cancelled. Null when the subscription renews
+     */
+    subscription_ends_at: null | string;
     card_type: string;
     card_expiry_month: number;
     card_expiry_year: number;
@@ -1558,6 +1574,33 @@ export type PerOwnerPricingBillingProfileCancelSubscriptionSchema = {
 export type PerOwnerPricingBillingProfileCancelSubscriptionTargetSchema = {
   data: PerOwnerPricingBillingProfile;
 };
+/**
+ * This interface was referenced by `PerOwnerPricingBillingProfile`'s JSON-Schema
+ * via the `schedule_cancellation.schema` link.
+ */
+export type PerOwnerPricingBillingProfileScheduleCancellationSchema = {
+  data: {
+    type: 'per_owner_pricing_billing_profile';
+    attributes: {
+      reason?: string | null;
+    };
+  };
+};
+/**
+ * This interface was referenced by `PerOwnerPricingBillingProfile`'s JSON-Schema
+ * via the `schedule_cancellation.targetSchema` link.
+ */
+export type PerOwnerPricingBillingProfileScheduleCancellationTargetSchema = {
+  data: PerOwnerPricingBillingProfile;
+};
+/**
+ * This interface was referenced by `PerOwnerPricingBillingProfile`'s JSON-Schema
+ * via the `remove_scheduled_cancellation.targetSchema` link.
+ */
+export type PerOwnerPricingBillingProfileRemoveScheduledCancellationTargetSchema =
+  {
+    data: PerOwnerPricingBillingProfile;
+  };
 /**
  * This interface was referenced by `Account`'s JSON-Schema
  * via the `reset_password.schema` link.
@@ -1973,6 +2016,10 @@ export type SiteAttributes = {
    * Whether the project can be used as a public template
    */
   is_public_template?: boolean;
+  /**
+   * Who can read the published content of the project with the Content Delivery API. With `private`, every request needs an API token of the project. With `public`, anyone can read the published content without an API token: the request gives the ID of the project in the `X-Site-Id` header. Drafts and the Content Management API always need an API token. Only a plan with private projects lets you set `private`; a project on a per-project plan is always `private`.
+   */
+  visibility?: 'private' | 'public';
   /**
    * Status of the project
    */
@@ -2775,6 +2822,10 @@ export type SiteTransferMeta = {
    * Date of site transfer creation
    */
   created_at: string;
+  /**
+   * Whether the roles and the API tokens of the project change when you accept the transfer. Null when you are not the receiver of the transfer. It is `true` when the plan of your account or organization has built-in roles and built-in token types, and the project has custom roles, misses a built-in role of that plan, or has API tokens without one of its built-in token types. On acceptance, the people with a custom role get the highest built-in role whose permissions their custom role fully includes (or else the Viewer role), the custom roles are deleted, and each API token gets a built-in token type, with the same name and secret.
+   */
+  acceptance_converts_roles_and_access_tokens: boolean | null;
 };
 /**
  * This interface was referenced by `SiteTransfer`'s JSON-Schema
@@ -2956,7 +3007,7 @@ export type SiteCreateSchema = {
         navbar_lightness?: number;
       };
       /**
-       * Site template
+       * The ID of the starter template to copy. On a plan with built-in roles and built-in token types, the project gets the built-in roles of the plan, not the roles of the template. Each API token of the template gets a built-in token type: a token with the `readonly`, `content_editor` or `site_search` type keeps it, a token whose role has exactly the permissions of the Viewer built-in role gets `readonly`, exactly those of the Editor built-in role gets `content_editor`, and a role that reads no content gets `site_search`. The type must be one of the types of the plan. If some tokens do not fit, the project is not created, and the API returns the `INCOMPATIBLE_TEMPLATE_ACCESS_TOKENS` error: `details.access_tokens` lists the tokens that do not fit, and `details.plan` is the plan of the owner.
        */
       template?: string | null;
     };
@@ -3001,6 +3052,10 @@ export type SiteUpdateSchema = {
        * Whether the project can be used as a public template
        */
       is_public_template?: boolean;
+      /**
+       * Who can read the published content of the project with the Content Delivery API. With `private`, every request needs an API token of the project. With `public`, anyone can read the published content without an API token: the request gives the ID of the project in the `X-Site-Id` header. Drafts and the Content Management API always need an API token. Only a plan with private projects lets you set `private`; a project on a per-project plan is always `private`.
+       */
+      visibility?: 'private' | 'public';
     };
   };
 };

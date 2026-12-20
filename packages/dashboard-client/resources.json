@@ -394,7 +394,8 @@
             "name",
             "domain",
             "internal_subdomain",
-            "is_public_template"
+            "is_public_template",
+            "visibility"
           ],
           "relationships": []
         },
@@ -953,6 +954,42 @@
         "responseType": "PerOwnerPricingBillingProfileCancelSubscriptionTargetSchema",
         "name": "cancelSubscription",
         "rawName": "rawCancelSubscription"
+      },
+      {
+        "returnsItem": false,
+        "requestBodyRequiresItem": false,
+        "offersNestedItemsOptionInQueryParams": false,
+        "rel": "schedule_cancellation",
+        "urlTemplate": "/per-owner-pricing-billing-profile/schedule-cancellation",
+        "method": "POST",
+        "comment": "Schedule the cancellation of the subscription",
+        "urlPlaceholders": [],
+        "requestBodyType": "PerOwnerPricingBillingProfileScheduleCancellationSchema",
+        "optionalRequestBody": false,
+        "requestStructure": {
+          "type": "per_owner_pricing_billing_profile",
+          "attributes": ["reason"],
+          "relationships": []
+        },
+        "queryParamsRequired": false,
+        "responseType": "PerOwnerPricingBillingProfileScheduleCancellationTargetSchema",
+        "name": "scheduleCancellation",
+        "rawName": "rawScheduleCancellation"
+      },
+      {
+        "returnsItem": false,
+        "requestBodyRequiresItem": false,
+        "offersNestedItemsOptionInQueryParams": false,
+        "rel": "remove_scheduled_cancellation",
+        "urlTemplate": "/per-owner-pricing-billing-profile/remove-scheduled-cancellation",
+        "method": "POST",
+        "comment": "Remove the scheduled cancellation of the subscription",
+        "urlPlaceholders": [],
+        "optionalRequestBody": false,
+        "queryParamsRequired": false,
+        "responseType": "PerOwnerPricingBillingProfileRemoveScheduledCancellationTargetSchema",
+        "name": "removeScheduledCancellation",
+        "rawName": "rawRemoveScheduledCancellation"
       }
     ],
     "namespace": "perOwnerPricingBillingProfile",
