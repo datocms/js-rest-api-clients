@@ -1111,11 +1111,15 @@ export type AccountCreateSchema = {
     source: string;
     medium: string;
     campaign?: string;
+    referrer?: string;
+    landing_page?: string;
   };
   latest_acquisition_method?: {
     source: string;
     medium: string;
     campaign?: string;
+    referrer?: string;
+    landing_page?: string;
   };
 };
 /**
@@ -1478,6 +1482,10 @@ export type Site = {
    */
   is_public_template?: boolean;
   /**
+   * The visibility of the project. With `public`, anyone can read its published content without an API token. See [Public and private projects](/docs/general-concepts/public-and-private-projects).
+   */
+  visibility?: 'private' | 'public';
+  /**
    * Status of the project
    */
   status?: 'creating' | 'ready' | 'destroying';
@@ -1661,6 +1669,10 @@ export type SiteAttributes = {
    */
   is_public_template?: boolean;
   /**
+   * The visibility of the project. With `public`, anyone can read its published content without an API token. See [Public and private projects](/docs/general-concepts/public-and-private-projects).
+   */
+  visibility?: 'private' | 'public';
+  /**
    * Status of the project
    */
   status?: 'creating' | 'ready' | 'destroying';
@@ -1717,7 +1729,7 @@ export type SiteCreateSchema = {
     navbar_lightness?: number;
   };
   /**
-   * Site template
+   * The ID of the starter template to copy. On a plan with built-in roles and built-in token types, the roles and the API tokens of the template must fit the plan: if some tokens do not, the project is not created (`INCOMPATIBLE_TEMPLATE_ACCESS_TOKENS`, with the tokens in `details.access_tokens`).
    */
   template?: string | null;
 };
@@ -1744,6 +1756,10 @@ export type SiteUpdateSchema = {
    * Whether the project can be used as a public template
    */
   is_public_template?: boolean;
+  /**
+   * The visibility of the project. With `public`, anyone can read its published content without an API token. See [Public and private projects](/docs/general-concepts/public-and-private-projects).
+   */
+  visibility?: 'private' | 'public';
 };
 /**
  * This interface was referenced by `Site`'s JSON-Schema
@@ -2770,6 +2786,11 @@ export type PerOwnerPricingPlan = {
       }
     | {
         id: string;
+        type: 'allowlist_system_limit';
+        allowed_values: null | [string, ...string[]];
+      }
+    | {
+        id: string;
         type: 'owner_managed_resource';
         free_of_charge_usage: number;
         extra_packets_available_in_some_plan: boolean;
@@ -2865,6 +2886,11 @@ export type PerOwnerPricingPlanAttributes = {
         id: string;
         type: 'possibly_incompatible_countable_system_limit';
         limit: number;
+      }
+    | {
+        id: string;
+        type: 'allowlist_system_limit';
+        allowed_values: null | [string, ...string[]];
       }
     | {
         id: string;
@@ -3071,7 +3097,14 @@ export type PerOwnerPricingBillingProfile = {
     last_name: string;
     company: null | string;
     card_last_4: string;
-    next_billing_at: string;
+    /**
+     * When the subscription renews. Null when it does not renew
+     */
+    next_billing_at: null | string;
+    /**
+     * When the subscription ends, if its renewal has been cancelled. Null when the subscription renews
+     */
+    subscription_ends_at: null | string;
     card_type: string;
     card_expiry_month: number;
     card_expiry_year: number;
@@ -3111,6 +3144,10 @@ export type PerOwnerPricingBillingProfileUpdateInfoTargetSchema =
   PerOwnerPricingBillingProfile;
 export type PerOwnerPricingBillingProfileCancelSubscriptionTargetSchema =
   PerOwnerPricingBillingProfile;
+export type PerOwnerPricingBillingProfileScheduleCancellationTargetSchema =
+  PerOwnerPricingBillingProfile;
+export type PerOwnerPricingBillingProfileRemoveScheduledCancellationTargetSchema =
+  PerOwnerPricingBillingProfile;
 /**
  * Billing profile info
  *
@@ -3123,7 +3160,14 @@ export type PerOwnerPricingBillingProfileAttributes = {
     last_name: string;
     company: null | string;
     card_last_4: string;
-    next_billing_at: string;
+    /**
+     * When the subscription renews. Null when it does not renew
+     */
+    next_billing_at: null | string;
+    /**
+     * When the subscription ends, if its renewal has been cancelled. Null when the subscription renews
+     */
+    subscription_ends_at: null | string;
     card_type: string;
     card_expiry_month: number;
     card_expiry_year: number;
@@ -3194,6 +3238,14 @@ export type PerOwnerPricingBillingProfileUpdateInfoSchema = {
  * via the `cancel_subscription.schema` link.
  */
 export type PerOwnerPricingBillingProfileCancelSubscriptionSchema = {
+  type?: 'per_owner_pricing_billing_profile';
+  reason?: string | null;
+};
+/**
+ * This interface was referenced by `PerOwnerPricingBillingProfile`'s JSON-Schema
+ * via the `schedule_cancellation.schema` link.
+ */
+export type PerOwnerPricingBillingProfileScheduleCancellationSchema = {
   type?: 'per_owner_pricing_billing_profile';
   reason?: string | null;
 };

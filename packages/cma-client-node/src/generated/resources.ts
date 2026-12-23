@@ -28,6 +28,7 @@ export const ScheduledUnpublishing = Resources.ScheduledUnpublishing;
 export const SearchResult = Resources.SearchResult;
 export const Environment = Resources.Environment;
 export const MaintenanceMode = Resources.MaintenanceMode;
+export const HardcodedAccessTokenType = Resources.HardcodedAccessTokenType;
 export const Webhook = Resources.Webhook;
 export const WebhookCall = Resources.WebhookCall;
 export const BuildTrigger = Resources.BuildTrigger;
