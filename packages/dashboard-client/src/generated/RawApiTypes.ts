@@ -2017,7 +2017,7 @@ export type SiteAttributes = {
    */
   is_public_template?: boolean;
   /**
-   * Who can read the published content of the project with the Content Delivery API. With `private`, every request needs an API token of the project. With `public`, anyone can read the published content without an API token: the request gives the ID of the project in the `X-Site-Id` header. Drafts and the Content Management API always need an API token. Only a plan with private projects lets you set `private`; a project on a per-project plan is always `private`.
+   * The visibility of the project. With `public`, anyone can read its published content without an API token. See [Public and private projects](/docs/general-concepts/public-and-private-projects).
    */
   visibility?: 'private' | 'public';
   /**
@@ -2822,10 +2822,6 @@ export type SiteTransferMeta = {
    * Date of site transfer creation
    */
   created_at: string;
-  /**
-   * Whether the roles and the API tokens of the project change when you accept the transfer. Null when you are not the receiver of the transfer. It is `true` when the plan of your account or organization has built-in roles and built-in token types, and the project has custom roles, misses a built-in role of that plan, or has API tokens without one of its built-in token types. On acceptance, the people with a custom role get the highest built-in role whose permissions their custom role fully includes (or else the Viewer role), the custom roles are deleted, and each API token gets a built-in token type, with the same name and secret.
-   */
-  acceptance_converts_roles_and_access_tokens: boolean | null;
 };
 /**
  * This interface was referenced by `SiteTransfer`'s JSON-Schema
@@ -3007,7 +3003,7 @@ export type SiteCreateSchema = {
         navbar_lightness?: number;
       };
       /**
-       * The ID of the starter template to copy. On a plan with built-in roles and built-in token types, the project gets the built-in roles of the plan, not the roles of the template. Each API token of the template gets a built-in token type: a token with the `readonly`, `content_editor` or `site_search` type keeps it, a token whose role has exactly the permissions of the Viewer built-in role gets `readonly`, exactly those of the Editor built-in role gets `content_editor`, and a role that reads no content gets `site_search`. The type must be one of the types of the plan. If some tokens do not fit, the project is not created, and the API returns the `INCOMPATIBLE_TEMPLATE_ACCESS_TOKENS` error: `details.access_tokens` lists the tokens that do not fit, and `details.plan` is the plan of the owner.
+       * The ID of the starter template to copy. On a plan with built-in roles and built-in token types, the roles and the API tokens of the template must fit the plan: if some tokens do not, the project is not created (`INCOMPATIBLE_TEMPLATE_ACCESS_TOKENS`, with the tokens in `details.access_tokens`).
        */
       template?: string | null;
     };
@@ -3053,7 +3049,7 @@ export type SiteUpdateSchema = {
        */
       is_public_template?: boolean;
       /**
-       * Who can read the published content of the project with the Content Delivery API. With `private`, every request needs an API token of the project. With `public`, anyone can read the published content without an API token: the request gives the ID of the project in the `X-Site-Id` header. Drafts and the Content Management API always need an API token. Only a plan with private projects lets you set `private`; a project on a per-project plan is always `private`.
+       * The visibility of the project. With `public`, anyone can read its published content without an API token. See [Public and private projects](/docs/general-concepts/public-and-private-projects).
        */
       visibility?: 'private' | 'public';
     };

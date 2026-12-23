@@ -2006,7 +2006,7 @@ export type RoleAttributes = {
    */
   can_promote_environments: boolean;
   /**
-   * Specifies the environments the user can access
+   * The environments that the users and the API tokens with these permissions can access
    */
   environments_access: 'all' | 'primary_only' | 'sandbox_only' | 'none';
   /**
@@ -2544,7 +2544,7 @@ export type RoleMeta = {
      */
     can_promote_environments: boolean;
     /**
-     * Specifies the environments the user can access
+     * The environments that the users and the API tokens with these permissions can access
      */
     environments_access: 'all' | 'primary_only' | 'sandbox_only' | 'none';
     /**
@@ -2719,7 +2719,7 @@ export type RoleCreateSchema = {
        */
       can_promote_environments?: boolean;
       /**
-       * Specifies the environments the user can access
+       * The environments that the users and the API tokens with these permissions can access
        */
       environments_access?: 'all' | 'primary_only' | 'sandbox_only' | 'none';
       /**
@@ -2915,7 +2915,7 @@ export type RoleUpdateSchema = {
        */
       can_promote_environments?: boolean;
       /**
-       * Specifies the environments the user can access
+       * The environments that the users and the API tokens with these permissions can access
        */
       environments_access?: 'all' | 'primary_only' | 'sandbox_only' | 'none';
       /**
@@ -3097,6 +3097,13 @@ export type RoleDestroyTargetSchema = {
  */
 export type RoleDuplicateTargetSchema = {
   data: Role;
+};
+/**
+ * This interface was referenced by `Role`'s JSON-Schema
+ * via the `set_up_hardcoded_roles.targetSchema` link.
+ */
+export type RoleSetUpHardcodedRolesTargetSchema = {
+  data: Role[];
 };
 /**
  * A DatoCMS administrative area can be accessed by multiple people. Every collaborator is linked to a specific Role, which describes what actions it will be able to perform once logged in.
@@ -10045,7 +10052,7 @@ export type HardcodedAccessTokenTypeAttributes = {
    */
   can_access_search_index_events_log: boolean;
   /**
-   * The environments that an API token of this type can access
+   * The environments that the users and the API tokens with these permissions can access
    */
   environments_access: 'all' | 'primary_only' | 'sandbox_only' | 'none';
   /**
@@ -12179,17 +12186,11 @@ export type PublicInfoAttributes = {
       models?: number;
     };
     /**
-     * The built-in roles that the project can have. When this is a list, the project has only these roles, and nobody can create, change or delete a role. The list always includes `viewer`: a collaborator whose role matches no other built-in role of the list gets this role. Null when the project can have custom roles.
+     * The built-in roles that the project can have. When this is a list, the project has only these roles, and nobody can create, change or delete a role. Null when the project can have custom roles.
      */
-    hardcoded_role_types_instead_of_custom_roles:
+    hardcoded_role_types:
       | null
       | ('admin' | 'editor' | 'contributor' | 'viewer')[];
-    /**
-     * The built-in token types that the API tokens of the project can have. When this is a list, each API token has one of these types, with access to the APIs of its type (all the APIs, or only the Content Management API for `site_search`), and only its name can change. The list always includes `readonly` and `site_search`. An API token whose type is not in the list gets the `readonly` type. Null when an API token can have a role and a custom choice of APIs.
-     */
-    hardcoded_access_token_types_instead_of_custom_roles_and_custom_api_access:
-      | null
-      | ('admin' | 'readonly' | 'content_editor' | 'site_search')[];
     /**
      * The built-in token types that you can give to an API token of the project. Never `admin`. An empty list when you cannot give a built-in token type to an API token.
      */
@@ -12200,36 +12201,11 @@ export type PublicInfoAttributes = {
       | 'site_search'
     )[];
     /**
-     * The number of sandbox environments that the plan of the project includes. It can be 0. Null for a project with a per-project plan.
+     * Whether the project can have sandbox environments on its plan. False when the plan includes none and sells none. Null for a project with a per-project plan.
      */
-    sandbox_environments_limit: null | number;
+    sandbox_environments_available: null | boolean;
     /**
-     * The built-in roles that the plan of the project does not include, from the most powerful to the least powerful. Each one has the name of the cheapest plan that includes it. An empty list when the project can have custom roles.
-     */
-    locked_roles: {
-      /**
-       * The built-in role
-       */
-      hardcoded_role_type: 'admin' | 'editor' | 'contributor' | 'viewer';
-      /**
-       * The name of the built-in role
-       */
-      name: string;
-      /**
-       * The name of the cheapest plan that includes the built-in role
-       */
-      plan_name: string;
-    }[];
-    /**
-     * The name of the cheapest plan that includes custom roles. Null when the project can have custom roles.
-     */
-    custom_roles_plan_name: null | string;
-    /**
-     * Whether the plan of the project includes private projects. When false, the project is public. Null for a project with a per-project plan.
-     */
-    private_sites: null | boolean;
-    /**
-     * Who can read the published content of the project with the Content Delivery API. With `private`, every request needs an API token of the project. With `public`, anyone can read the published content without an API token: the request gives the ID of the project in the `X-Site-Id` header. Drafts always need an API token.
+     * The visibility of the project. With `public`, anyone can read its published content without an API token. See [Public and private projects](/docs/general-concepts/public-and-private-projects).
      */
     visibility: 'private' | 'public';
     [k: string]: unknown;

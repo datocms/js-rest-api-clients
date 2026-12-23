@@ -216,6 +216,22 @@
         "responseType": "RoleDuplicateTargetSchema",
         "name": "duplicate",
         "rawName": "rawDuplicate"
+      },
+      {
+        "returnsItem": false,
+        "requestBodyRequiresItem": false,
+        "offersNestedItemsOptionInQueryParams": false,
+        "docUrl": "https://www.datocms.com/docs/content-management-api/resources/role/set_up_hardcoded_roles",
+        "rel": "set_up_hardcoded_roles",
+        "urlTemplate": "/roles/set-up-hardcoded-roles",
+        "method": "POST",
+        "comment": "Set up the built-in roles",
+        "urlPlaceholders": [],
+        "optionalRequestBody": false,
+        "queryParamsRequired": false,
+        "responseType": "RoleSetUpHardcodedRolesTargetSchema",
+        "name": "setUpHardcodedRoles",
+        "rawName": "rawSetUpHardcodedRoles"
       }
     ],
     "namespace": "roles",

@@ -262,4 +262,37 @@ export default class Role extends BaseResource {
       url: `/roles/${roleId}/duplicate`,
     });
   }
+
+  /**
+   * Set up the built-in roles
+   *
+   * Read more: https://www.datocms.com/docs/content-management-api/resources/role/set_up_hardcoded_roles
+   *
+   * @throws {ApiError}
+   * @throws {TimeoutError}
+   */
+  setUpHardcodedRoles() {
+    return this.rawSetUpHardcodedRoles().then((body) =>
+      Utils.deserializeResponseBody<ApiTypes.RoleSetUpHardcodedRolesTargetSchema>(
+        body,
+      ),
+    );
+  }
+
+  /**
+   * Set up the built-in roles
+   *
+   * Read more: https://www.datocms.com/docs/content-management-api/resources/role/set_up_hardcoded_roles
+   *
+   * @throws {ApiError}
+   * @throws {TimeoutError}
+   */
+  rawSetUpHardcodedRoles(): Promise<RawApiTypes.RoleSetUpHardcodedRolesTargetSchema> {
+    return this.client.request<RawApiTypes.RoleSetUpHardcodedRolesTargetSchema>(
+      {
+        method: 'POST',
+        url: '/roles/set-up-hardcoded-roles',
+      },
+    );
+  }
 }

@@ -5,4 +5,4 @@
 "@datocms/dashboard-client": minor
 ---
 
-Sync generated code with the latest DatoCMS API schema (AccessToken, ApiTypes, Client, HardcodedAccessTokenType, PerOwnerPricingBillingProfile, RawApiTypes, Site, index and 1 more)
+Sync generated code with the latest DatoCMS API schema (AccessToken, ApiTypes, Client, HardcodedAccessTokenType, PerOwnerPricingBillingProfile, RawApiTypes, Role, Site and 2 more)
