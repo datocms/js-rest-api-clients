@@ -161,4 +161,76 @@ export default class PerOwnerPricingBillingProfile extends BaseResource {
       },
     );
   }
+
+  /**
+   * Schedule the cancellation of the subscription
+   *
+   * @throws {ApiError}
+   * @throws {TimeoutError}
+   */
+  scheduleCancellation(
+    body: ApiTypes.PerOwnerPricingBillingProfileScheduleCancellationSchema,
+  ) {
+    return this.rawScheduleCancellation(
+      Utils.serializeRequestBody<RawApiTypes.PerOwnerPricingBillingProfileScheduleCancellationSchema>(
+        body,
+        {
+          type: 'per_owner_pricing_billing_profile',
+          attributes: ['reason'],
+          relationships: [],
+        },
+      ),
+    ).then((body) =>
+      Utils.deserializeResponseBody<ApiTypes.PerOwnerPricingBillingProfileScheduleCancellationTargetSchema>(
+        body,
+      ),
+    );
+  }
+
+  /**
+   * Schedule the cancellation of the subscription
+   *
+   * @throws {ApiError}
+   * @throws {TimeoutError}
+   */
+  rawScheduleCancellation(
+    body: RawApiTypes.PerOwnerPricingBillingProfileScheduleCancellationSchema,
+  ): Promise<RawApiTypes.PerOwnerPricingBillingProfileScheduleCancellationTargetSchema> {
+    return this.client.request<RawApiTypes.PerOwnerPricingBillingProfileScheduleCancellationTargetSchema>(
+      {
+        method: 'POST',
+        url: '/per-owner-pricing-billing-profile/schedule-cancellation',
+        body,
+      },
+    );
+  }
+
+  /**
+   * Remove the scheduled cancellation of the subscription
+   *
+   * @throws {ApiError}
+   * @throws {TimeoutError}
+   */
+  removeScheduledCancellation() {
+    return this.rawRemoveScheduledCancellation().then((body) =>
+      Utils.deserializeResponseBody<ApiTypes.PerOwnerPricingBillingProfileRemoveScheduledCancellationTargetSchema>(
+        body,
+      ),
+    );
+  }
+
+  /**
+   * Remove the scheduled cancellation of the subscription
+   *
+   * @throws {ApiError}
+   * @throws {TimeoutError}
+   */
+  rawRemoveScheduledCancellation(): Promise<RawApiTypes.PerOwnerPricingBillingProfileRemoveScheduledCancellationTargetSchema> {
+    return this.client.request<RawApiTypes.PerOwnerPricingBillingProfileRemoveScheduledCancellationTargetSchema>(
+      {
+        method: 'POST',
+        url: '/per-owner-pricing-billing-profile/remove-scheduled-cancellation',
+      },
+    );
+  }
 }

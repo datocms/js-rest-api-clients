@@ -1111,11 +1111,15 @@ export type AccountCreateSchema = {
     source: string;
     medium: string;
     campaign?: string;
+    referrer?: string;
+    landing_page?: string;
   };
   latest_acquisition_method?: {
     source: string;
     medium: string;
     campaign?: string;
+    referrer?: string;
+    landing_page?: string;
   };
 };
 /**
@@ -1963,6 +1967,10 @@ export type NextInvoiceEstimate = {
    * Amount (in cents) deducted from the estimated invoice thanks to credits (promotional credits, refundable credits, or proration from an existing subscription)
    */
   credits_applied?: number;
+  /**
+   * Whether the amount is invoiced right away. When false, it is added to the next invoice and nothing is invoiced now.
+   */
+  invoiced_immediately?: boolean;
 };
 export type SiteSubscriptionSimulateTargetSchema = NextInvoiceEstimate;
 export type SiteTransferSimulateAcceptTargetSchema = NextInvoiceEstimate;
@@ -1995,6 +2003,10 @@ export type NextInvoiceEstimateAttributes = {
    * Amount (in cents) deducted from the estimated invoice thanks to credits (promotional credits, refundable credits, or proration from an existing subscription)
    */
   credits_applied?: number;
+  /**
+   * Whether the amount is invoiced right away. When false, it is added to the next invoice and nothing is invoiced now.
+   */
+  invoiced_immediately?: boolean;
 };
 /**
  * This interface was referenced by `SiteSubscription`'s JSON-Schema
@@ -3071,7 +3083,14 @@ export type PerOwnerPricingBillingProfile = {
     last_name: string;
     company: null | string;
     card_last_4: string;
-    next_billing_at: string;
+    /**
+     * When the subscription renews. Null when it does not renew
+     */
+    next_billing_at: null | string;
+    /**
+     * When the subscription ends, if its renewal has been cancelled. Null when the subscription renews
+     */
+    subscription_ends_at: null | string;
     card_type: string;
     card_expiry_month: number;
     card_expiry_year: number;
@@ -3111,6 +3130,10 @@ export type PerOwnerPricingBillingProfileUpdateInfoTargetSchema =
   PerOwnerPricingBillingProfile;
 export type PerOwnerPricingBillingProfileCancelSubscriptionTargetSchema =
   PerOwnerPricingBillingProfile;
+export type PerOwnerPricingBillingProfileScheduleCancellationTargetSchema =
+  PerOwnerPricingBillingProfile;
+export type PerOwnerPricingBillingProfileRemoveScheduledCancellationTargetSchema =
+  PerOwnerPricingBillingProfile;
 /**
  * Billing profile info
  *
@@ -3123,7 +3146,14 @@ export type PerOwnerPricingBillingProfileAttributes = {
     last_name: string;
     company: null | string;
     card_last_4: string;
-    next_billing_at: string;
+    /**
+     * When the subscription renews. Null when it does not renew
+     */
+    next_billing_at: null | string;
+    /**
+     * When the subscription ends, if its renewal has been cancelled. Null when the subscription renews
+     */
+    subscription_ends_at: null | string;
     card_type: string;
     card_expiry_month: number;
     card_expiry_year: number;
@@ -3194,6 +3224,14 @@ export type PerOwnerPricingBillingProfileUpdateInfoSchema = {
  * via the `cancel_subscription.schema` link.
  */
 export type PerOwnerPricingBillingProfileCancelSubscriptionSchema = {
+  type?: 'per_owner_pricing_billing_profile';
+  reason?: string | null;
+};
+/**
+ * This interface was referenced by `PerOwnerPricingBillingProfile`'s JSON-Schema
+ * via the `schedule_cancellation.schema` link.
+ */
+export type PerOwnerPricingBillingProfileScheduleCancellationSchema = {
   type?: 'per_owner_pricing_billing_profile';
   reason?: string | null;
 };

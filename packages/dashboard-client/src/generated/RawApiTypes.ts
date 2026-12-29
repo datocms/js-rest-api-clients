@@ -938,11 +938,15 @@ export type AccountCreateSchema = {
         source: string;
         medium: string;
         campaign?: string;
+        referrer?: string;
+        landing_page?: string;
       };
       latest_acquisition_method?: {
         source: string;
         medium: string;
         campaign?: string;
+        referrer?: string;
+        landing_page?: string;
       };
     };
   };
@@ -1393,6 +1397,10 @@ export type NextInvoiceEstimateAttributes = {
    * Amount (in cents) deducted from the estimated invoice thanks to credits (promotional credits, refundable credits, or proration from an existing subscription)
    */
   credits_applied?: number;
+  /**
+   * Whether the amount is invoiced right away. When false, it is added to the next invoice and nothing is invoiced now.
+   */
+  invoiced_immediately?: boolean;
 };
 /**
  * JSON API data
@@ -1444,7 +1452,14 @@ export type PerOwnerPricingBillingProfileAttributes = {
     last_name: string;
     company: null | string;
     card_last_4: string;
-    next_billing_at: string;
+    /**
+     * When the subscription renews. Null when it does not renew
+     */
+    next_billing_at: null | string;
+    /**
+     * When the subscription ends, if its renewal has been cancelled. Null when the subscription renews
+     */
+    subscription_ends_at: null | string;
     card_type: string;
     card_expiry_month: number;
     card_expiry_year: number;
@@ -1558,6 +1573,33 @@ export type PerOwnerPricingBillingProfileCancelSubscriptionSchema = {
 export type PerOwnerPricingBillingProfileCancelSubscriptionTargetSchema = {
   data: PerOwnerPricingBillingProfile;
 };
+/**
+ * This interface was referenced by `PerOwnerPricingBillingProfile`'s JSON-Schema
+ * via the `schedule_cancellation.schema` link.
+ */
+export type PerOwnerPricingBillingProfileScheduleCancellationSchema = {
+  data: {
+    type: 'per_owner_pricing_billing_profile';
+    attributes: {
+      reason?: string | null;
+    };
+  };
+};
+/**
+ * This interface was referenced by `PerOwnerPricingBillingProfile`'s JSON-Schema
+ * via the `schedule_cancellation.targetSchema` link.
+ */
+export type PerOwnerPricingBillingProfileScheduleCancellationTargetSchema = {
+  data: PerOwnerPricingBillingProfile;
+};
+/**
+ * This interface was referenced by `PerOwnerPricingBillingProfile`'s JSON-Schema
+ * via the `remove_scheduled_cancellation.targetSchema` link.
+ */
+export type PerOwnerPricingBillingProfileRemoveScheduledCancellationTargetSchema =
+  {
+    data: PerOwnerPricingBillingProfile;
+  };
 /**
  * This interface was referenced by `Account`'s JSON-Schema
  * via the `reset_password.schema` link.
