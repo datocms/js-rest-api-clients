@@ -1,5 +1,11 @@
 # @datocms/dashboard-client
 
+## 6.13.0
+
+### Minor Changes
+
+- 1c7f07a: Sync generated code with the latest DatoCMS API schema (ApiTypes, PerOwnerPricingBillingProfile, RawApiTypes, resources)
+
 ## 6.11.0
 
 ### Minor Changes
