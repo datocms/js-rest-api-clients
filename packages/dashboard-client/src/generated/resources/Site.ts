@@ -181,6 +181,7 @@ export default class Site extends BaseResource {
           'domain',
           'internal_subdomain',
           'is_public_template',
+          'visibility',
         ],
         relationships: [],
       }),

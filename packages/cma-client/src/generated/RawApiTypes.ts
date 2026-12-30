@@ -1406,6 +1406,25 @@ export type MaintenanceModeActivateHrefSchema = {
   [k: string]: unknown;
 };
 /**
+ * This interface was referenced by `HardcodedAccessTokenType`'s JSON-Schema
+ * via the `definition` "type".
+ */
+export type HardcodedAccessTokenTypeType = 'hardcoded_access_token_type';
+/**
+ * ID of the type. It is the value of the `hardcoded_type` attribute of an API token.
+ *
+ * This interface was referenced by `HardcodedAccessTokenType`'s JSON-Schema
+ * via the `definition` "identity".
+ *
+ * This interface was referenced by `HardcodedAccessTokenType`'s JSON-Schema
+ * via the `definition` "id".
+ */
+export type HardcodedAccessTokenTypeIdentity =
+  | 'readonly'
+  | 'content_editor'
+  | 'site_search'
+  | 'admin';
+/**
  * This interface was referenced by `Webhook`'s JSON-Schema
  * via the `definition` "type".
  */
@@ -1987,7 +2006,7 @@ export type RoleAttributes = {
    */
   can_promote_environments: boolean;
   /**
-   * Specifies the environments the user can access
+   * The environments that the users and the API tokens with these permissions can access
    */
   environments_access: 'all' | 'primary_only' | 'sandbox_only' | 'none';
   /**
@@ -2525,7 +2544,7 @@ export type RoleMeta = {
      */
     can_promote_environments: boolean;
     /**
-     * Specifies the environments the user can access
+     * The environments that the users and the API tokens with these permissions can access
      */
     environments_access: 'all' | 'primary_only' | 'sandbox_only' | 'none';
     /**
@@ -2700,7 +2719,7 @@ export type RoleCreateSchema = {
        */
       can_promote_environments?: boolean;
       /**
-       * Specifies the environments the user can access
+       * The environments that the users and the API tokens with these permissions can access
        */
       environments_access?: 'all' | 'primary_only' | 'sandbox_only' | 'none';
       /**
@@ -2896,7 +2915,7 @@ export type RoleUpdateSchema = {
        */
       can_promote_environments?: boolean;
       /**
-       * Specifies the environments the user can access
+       * The environments that the users and the API tokens with these permissions can access
        */
       environments_access?: 'all' | 'primary_only' | 'sandbox_only' | 'none';
       /**
@@ -3078,6 +3097,13 @@ export type RoleDestroyTargetSchema = {
  */
 export type RoleDuplicateTargetSchema = {
   data: Role;
+};
+/**
+ * This interface was referenced by `Role`'s JSON-Schema
+ * via the `set_up_hardcoded_roles.targetSchema` link.
+ */
+export type RoleSetUpHardcodedRolesTargetSchema = {
+  data: Role[];
 };
 /**
  * A DatoCMS administrative area can be accessed by multiple people. Every collaborator is linked to a specific Role, which describes what actions it will be able to perform once logged in.
@@ -3376,9 +3402,14 @@ export type AccessTokenAttributes = {
    */
   can_access_cma: boolean;
   /**
-   * Internal marker for the project's built-in factory tokens (e.g. read-only API token), seeded by DatoCMS when the project is created. Read-only attribute. When non-null, attribute updates are rejected with `NON_EDITABLE_ACCESS_TOKEN`, but the token can still be deleted and regenerated. `null` for any token created via this API.
+   * The built-in type of the token, or `null` if the token has a role. A token has a role or a built-in type, never both. A built-in type is a set of permissions that DatoCMS defines and that you cannot change: see [the built-in API token types](/docs/content-management-api/resources/hardcoded-access-token-type) for the permissions of each type. On projects with per-owner pricing you can give the `readonly`, `content_editor` and `site_search` types to a token. Nobody can give the `admin` type, but a token that has it keeps it. Some plans do not include custom roles for API tokens: on these plans, each token has one of the built-in types that the plan includes and no role, it has access to the APIs of its type (all the APIs, or only the Content Management API for `site_search`), and you can change only its name. To give custom roles to your API tokens, upgrade the plan of the project.
    */
-  hardcoded_type: null | string;
+  hardcoded_type:
+    | null
+    | 'readonly'
+    | 'content_editor'
+    | 'site_search'
+    | 'admin';
   /**
    * When this API token was last used to access the Content Management API. It returns `null` if the credentials you are using cannot manage the API tokens of the project.
    */
@@ -3452,13 +3483,22 @@ export type AccessTokenCreateSchema = {
        * Whether this API token can access the Content Management API
        */
       can_access_cma: boolean;
+      /**
+       * The built-in type of the token, or `null` if the token has a role. A token has a role or a built-in type, never both. A built-in type is a set of permissions that DatoCMS defines and that you cannot change: see [the built-in API token types](/docs/content-management-api/resources/hardcoded-access-token-type) for the permissions of each type. On projects with per-owner pricing you can give the `readonly`, `content_editor` and `site_search` types to a token. Nobody can give the `admin` type, but a token that has it keeps it. Some plans do not include custom roles for API tokens: on these plans, each token has one of the built-in types that the plan includes and no role, it has access to the APIs of its type (all the APIs, or only the Content Management API for `site_search`), and you can change only its name. To give custom roles to your API tokens, upgrade the plan of the project.
+       */
+      hardcoded_type?:
+        | null
+        | 'readonly'
+        | 'content_editor'
+        | 'site_search'
+        | 'admin';
     };
-    relationships: {
+    relationships?: {
       /**
        * Role
        */
-      role: {
-        data: RoleData;
+      role?: {
+        data: RoleData | null;
       };
     };
   };
@@ -3495,13 +3535,22 @@ export type AccessTokenUpdateSchema = {
        * Whether this API token can access the Content Management API
        */
       can_access_cma: boolean;
+      /**
+       * The built-in type of the token, or `null` if the token has a role. A token has a role or a built-in type, never both. A built-in type is a set of permissions that DatoCMS defines and that you cannot change: see [the built-in API token types](/docs/content-management-api/resources/hardcoded-access-token-type) for the permissions of each type. On projects with per-owner pricing you can give the `readonly`, `content_editor` and `site_search` types to a token. Nobody can give the `admin` type, but a token that has it keeps it. Some plans do not include custom roles for API tokens: on these plans, each token has one of the built-in types that the plan includes and no role, it has access to the APIs of its type (all the APIs, or only the Content Management API for `site_search`), and you can change only its name. To give custom roles to your API tokens, upgrade the plan of the project.
+       */
+      hardcoded_type?:
+        | null
+        | 'readonly'
+        | 'content_editor'
+        | 'site_search'
+        | 'admin';
     };
     relationships?: {
       /**
        * Role
        */
-      role: {
-        data: RoleData;
+      role?: {
+        data: RoleData | null;
       };
     };
   };
@@ -9893,6 +9942,284 @@ export type MaintenanceModeDeactivateTargetSchema = {
   data: MaintenanceMode;
 };
 /**
+ * An API token gets its permissions from a **role** of the project or from a **built-in token type**, in its `hardcoded_type` attribute. A built-in token type is a set of permissions that DatoCMS defines. It is the same in every project, and you cannot change it:
+ *
+ * - `readonly` ("Content read-only"): reads all the records and the uploads, and uses Site Search.
+ * - `content_editor` ("Content editor"): does every action on the records and the uploads, fires the build triggers and reads their events log, uses Site Search, and edits the SEO settings of the project (favicon, global SEO, no-index). It cannot change the schema, the settings, the collaborators or the API tokens of the project.
+ * - `site_search` ("Site Search"): uses Site Search, and nothing else. It cannot read the records or the uploads, and it has access to the Content Management API only (Site Search is an endpoint of this API). Use it to call Site Search from a browser. Like every API token, it can still read the schema of the project (its models and fields) and the content of the blocks, so do not publish it in a page where these must stay secret.
+ * - `admin` ("Full access"): can do everything. Only some projects, and their copies, have a token of this type: DatoCMS does not create it, and nobody can give it to a token.
+ *
+ * Each type has the same attributes as a [role](/docs/content-management-api/resources/role), except that its content permissions have no `environment`: they apply to every environment that `environments_access` opens. Use this resource to know what an API token with a built-in type can do.
+ *
+ *
+ * This interface was referenced by `DatoApi`'s JSON-Schema
+ * via the `definition` "hardcoded_access_token_type".
+ */
+export type HardcodedAccessTokenType = {
+  type: HardcodedAccessTokenTypeType;
+  id: HardcodedAccessTokenTypeIdentity;
+  attributes: HardcodedAccessTokenTypeAttributes;
+};
+/**
+ * JSON API attributes
+ *
+ * This interface was referenced by `HardcodedAccessTokenType`'s JSON-Schema
+ * via the `definition` "attributes".
+ */
+export type HardcodedAccessTokenTypeAttributes = {
+  /**
+   * The name of the type
+   */
+  name: string;
+  /**
+   * Can edit favicon, global SEO settings and no-index policy
+   */
+  can_edit_favicon: boolean;
+  /**
+   * Can change project-wide settings (project name, internal subdomain, frontend preview URL, deployment settings)
+   */
+  can_edit_site: boolean;
+  /**
+   * Can create and edit the project schema: models, block models, fields, fieldsets, validators, and plugins
+   */
+  can_edit_schema: boolean;
+  /**
+   * Can customize content navigation bar
+   */
+  can_manage_menu: boolean;
+  /**
+   * Can edit per-environment settings of the environments this role has access to: locales, timezone, and UI theme. This is *not* about creating or switching environments — see `can_manage_environments` for that, and `environments_access` for which environments this role can enter at all.
+   */
+  can_edit_environment: boolean;
+  /**
+   * Can promote a sandbox environment to primary (atomic swap) and toggle the project's maintenance mode. Distinct from `can_manage_environments`, which covers creating/forking/deleting sandboxes.
+   */
+  can_promote_environments: boolean;
+  /**
+   * Can create and edit roles and invite/remove collaborators
+   */
+  can_manage_users: boolean;
+  /**
+   * Can create and edit shared filters (both for models and the media area)
+   */
+  can_manage_shared_filters: boolean;
+  /**
+   * Can create and edit upload collections
+   */
+  can_manage_upload_collections: boolean;
+  /**
+   * Can create and edit build triggers
+   */
+  can_manage_build_triggers: boolean;
+  /**
+   * Can create and edit search indexes
+   */
+  can_manage_search_indexes: boolean;
+  /**
+   * Can create and edit webhooks
+   */
+  can_manage_webhooks: boolean;
+  /**
+   * Can create, fork, and delete sandbox environments. Promotion to primary is gated separately by `can_promote_environments`.
+   */
+  can_manage_environments: boolean;
+  /**
+   * Can manage Single Sign-On settings
+   */
+  can_manage_sso: boolean;
+  /**
+   * Can access Audit Log
+   */
+  can_access_audit_log: boolean;
+  /**
+   * Can create and edit workflows
+   */
+  can_manage_workflows: boolean;
+  /**
+   * Can manage API tokens
+   */
+  can_manage_access_tokens: boolean;
+  /**
+   * Can perform Site Search API calls
+   */
+  can_perform_site_search: boolean;
+  /**
+   * Can access the build events log
+   */
+  can_access_build_events_log: boolean;
+  /**
+   * Can access the search index events log
+   */
+  can_access_search_index_events_log: boolean;
+  /**
+   * The environments that the users and the API tokens with these permissions can access
+   */
+  environments_access: 'all' | 'primary_only' | 'sandbox_only' | 'none';
+  /**
+   * Allowed actions on the records. Each entry applies to all the environments that `environments_access` opens.
+   */
+  positive_item_type_permissions: HardcodedAccessTokenTypeItemTypePermission[];
+  /**
+   * Prohibited actions on the records. Each entry applies to all the environments that `environments_access` opens.
+   */
+  negative_item_type_permissions: HardcodedAccessTokenTypeItemTypePermission[];
+  /**
+   * Allowed actions on the uploads. Each entry applies to all the environments that `environments_access` opens.
+   */
+  positive_upload_permissions: HardcodedAccessTokenTypeUploadPermission[];
+  /**
+   * Prohibited actions on the uploads. Each entry applies to all the environments that `environments_access` opens.
+   */
+  negative_upload_permissions: HardcodedAccessTokenTypeUploadPermission[];
+  /**
+   * Build triggers that an API token of this type can fire. An entry with `build_trigger: null` covers every build trigger.
+   */
+  positive_build_trigger_permissions: HardcodedAccessTokenTypeBuildTriggerPermission[];
+  /**
+   * Build triggers that an API token of this type cannot fire.
+   */
+  negative_build_trigger_permissions: HardcodedAccessTokenTypeBuildTriggerPermission[];
+  /**
+   * Search indexes that an API token of this type can re-index. An entry with `search_index: null` covers every search index.
+   */
+  positive_search_index_permissions: HardcodedAccessTokenTypeSearchIndexPermission[];
+  /**
+   * Search indexes that an API token of this type cannot re-index.
+   */
+  negative_search_index_permissions: HardcodedAccessTokenTypeSearchIndexPermission[];
+};
+/**
+ * A permission on the records, without an environment
+ *
+ * This interface was referenced by `HardcodedAccessTokenType`'s JSON-Schema
+ * via the `definition` "item_type_permission".
+ */
+export type HardcodedAccessTokenTypeItemTypePermission = {
+  /**
+   * Always `null`: the permission applies to all the models
+   */
+  item_type: null;
+  /**
+   * Always `null`: the permission applies to all the workflows
+   */
+  workflow: null;
+  /**
+   * Always `null`
+   */
+  on_stage: null;
+  /**
+   * Always `null`
+   */
+  to_stage: null;
+  /**
+   * Permitted action
+   */
+  action:
+    | 'all'
+    | 'read'
+    | 'update'
+    | 'create'
+    | 'duplicate'
+    | 'delete'
+    | 'publish'
+    | 'edit_creator'
+    | 'take_over'
+    | 'move_to_stage';
+  /**
+   * Permitted creator
+   */
+  on_creator: 'anyone' | 'self' | 'role';
+  /**
+   * Permitted localization scope. `null` for the `read` action.
+   */
+  localization_scope: 'all' | 'localized' | 'not_localized' | null;
+  /**
+   * Permitted locale. `null` for all the locales.
+   */
+  locale: string | null;
+};
+/**
+ * A permission on the uploads, without an environment
+ *
+ * This interface was referenced by `HardcodedAccessTokenType`'s JSON-Schema
+ * via the `definition` "upload_permission".
+ */
+export type HardcodedAccessTokenTypeUploadPermission = {
+  /**
+   * Permitted action
+   */
+  action:
+    | 'all'
+    | 'read'
+    | 'update'
+    | 'create'
+    | 'delete'
+    | 'edit_creator'
+    | 'replace_asset'
+    | 'move';
+  /**
+   * Permitted creator
+   */
+  on_creator: 'anyone' | 'self' | 'role';
+  /**
+   * Permitted localization scope. `null` for the `read` action.
+   */
+  localization_scope: 'all' | 'localized' | 'not_localized' | null;
+  /**
+   * Permitted locale. `null` for all the locales.
+   */
+  locale: string | null;
+  /**
+   * Always `null`: the permission applies to all the upload collections
+   */
+  upload_collection: null;
+  /**
+   * Always `null`
+   */
+  move_to_upload_collection: null;
+};
+/**
+ * A permission on the build triggers
+ *
+ * This interface was referenced by `HardcodedAccessTokenType`'s JSON-Schema
+ * via the `definition` "build_trigger_permission".
+ */
+export type HardcodedAccessTokenTypeBuildTriggerPermission = {
+  /**
+   * Always `null`: the permission applies to all the build triggers
+   */
+  build_trigger: null;
+};
+/**
+ * A permission on the search indexes
+ *
+ * This interface was referenced by `HardcodedAccessTokenType`'s JSON-Schema
+ * via the `definition` "search_index_permission".
+ */
+export type HardcodedAccessTokenTypeSearchIndexPermission = {
+  /**
+   * Always `null`: the permission applies to all the search indexes
+   */
+  search_index: null;
+};
+/**
+ * JSON API data
+ *
+ * This interface was referenced by `HardcodedAccessTokenType`'s JSON-Schema
+ * via the `definition` "data".
+ */
+export type HardcodedAccessTokenTypeData = {
+  type: HardcodedAccessTokenTypeType;
+  id: HardcodedAccessTokenTypeIdentity;
+};
+/**
+ * This interface was referenced by `HardcodedAccessTokenType`'s JSON-Schema
+ * via the `instances.targetSchema` link.
+ */
+export type HardcodedAccessTokenTypeInstancesTargetSchema = {
+  data: HardcodedAccessTokenType[];
+};
+/**
  * A webhook allows to make requests following certain Dato events. It is linked to a Role, which describes what actions can be performed.
  *
  * This interface was referenced by `DatoApi`'s JSON-Schema
@@ -11858,6 +12185,29 @@ export type PublicInfoAttributes = {
        */
       models?: number;
     };
+    /**
+     * The built-in roles that the project can have. When this is a list, the project has only these roles, and nobody can create, change or delete a role. Null when the project can have custom roles.
+     */
+    hardcoded_role_types:
+      | null
+      | ('admin' | 'editor' | 'contributor' | 'viewer')[];
+    /**
+     * The built-in token types that you can give to an API token of the project. Never `admin`. An empty list when you cannot give a built-in token type to an API token.
+     */
+    assignable_hardcoded_access_token_types: (
+      | 'admin'
+      | 'readonly'
+      | 'content_editor'
+      | 'site_search'
+    )[];
+    /**
+     * Whether the project can have sandbox environments on its plan. False when the plan includes none and sells none. Null for a project with a per-project plan.
+     */
+    sandbox_environments_available: null | boolean;
+    /**
+     * The visibility of the project. With `public`, anyone can read its published content without an API token. See [Public and private projects](/docs/general-concepts/public-and-private-projects).
+     */
+    visibility: 'private' | 'public';
     [k: string]: unknown;
   };
 };

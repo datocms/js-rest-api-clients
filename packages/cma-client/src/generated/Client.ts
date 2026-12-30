@@ -66,6 +66,7 @@ export class Client {
   searchResults: Resources.SearchResult;
   environments: Resources.Environment;
   maintenanceMode: Resources.MaintenanceMode;
+  hardcodedAccessTokenTypes: Resources.HardcodedAccessTokenType;
   webhooks: Resources.Webhook;
   webhookCalls: Resources.WebhookCall;
   buildTriggers: Resources.BuildTrigger;
@@ -121,6 +122,9 @@ export class Client {
     this.searchResults = new Resources.SearchResult(this);
     this.environments = new Resources.Environment(this);
     this.maintenanceMode = new Resources.MaintenanceMode(this);
+    this.hardcodedAccessTokenTypes = new Resources.HardcodedAccessTokenType(
+      this,
+    );
     this.webhooks = new Resources.Webhook(this);
     this.webhookCalls = new Resources.WebhookCall(this);
     this.buildTriggers = new Resources.BuildTrigger(this);

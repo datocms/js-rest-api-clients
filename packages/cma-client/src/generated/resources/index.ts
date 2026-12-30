@@ -26,6 +26,7 @@ export { default as ScheduledUnpublishing } from './ScheduledUnpublishing.js';
 export { default as SearchResult } from './SearchResult.js';
 export { default as Environment } from './Environment.js';
 export { default as MaintenanceMode } from './MaintenanceMode.js';
+export { default as HardcodedAccessTokenType } from './HardcodedAccessTokenType.js';
 export { default as Webhook } from './Webhook.js';
 export { default as WebhookCall } from './WebhookCall.js';
 export { default as BuildTrigger } from './BuildTrigger.js';

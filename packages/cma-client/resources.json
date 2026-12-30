@@ -216,6 +216,22 @@
         "responseType": "RoleDuplicateTargetSchema",
         "name": "duplicate",
         "rawName": "rawDuplicate"
+      },
+      {
+        "returnsItem": false,
+        "requestBodyRequiresItem": false,
+        "offersNestedItemsOptionInQueryParams": false,
+        "docUrl": "https://www.datocms.com/docs/content-management-api/resources/role/set_up_hardcoded_roles",
+        "rel": "set_up_hardcoded_roles",
+        "urlTemplate": "/roles/set-up-hardcoded-roles",
+        "method": "POST",
+        "comment": "Set up the built-in roles",
+        "urlPlaceholders": [],
+        "optionalRequestBody": false,
+        "queryParamsRequired": false,
+        "responseType": "RoleSetUpHardcodedRolesTargetSchema",
+        "name": "setUpHardcodedRoles",
+        "rawName": "rawSetUpHardcodedRoles"
       }
     ],
     "namespace": "roles",
@@ -1704,7 +1720,8 @@
             "name",
             "can_access_cda",
             "can_access_cda_preview",
-            "can_access_cma"
+            "can_access_cma",
+            "hardcoded_type"
           ],
           "relationships": ["role"]
         },
@@ -1743,7 +1760,8 @@
             "name",
             "can_access_cda",
             "can_access_cda_preview",
-            "can_access_cma"
+            "can_access_cma",
+            "hardcoded_type"
           ],
           "relationships": ["role"]
         },
@@ -3545,6 +3563,29 @@
     ],
     "namespace": "maintenanceMode",
     "resourceClassName": "MaintenanceMode"
+  },
+  {
+    "jsonApiType": "hardcoded_access_token_type",
+    "endpoints": [
+      {
+        "returnsItem": false,
+        "requestBodyRequiresItem": false,
+        "offersNestedItemsOptionInQueryParams": false,
+        "docUrl": "https://www.datocms.com/docs/content-management-api/resources/hardcoded-access_token_type/instances",
+        "rel": "instances",
+        "urlTemplate": "/hardcoded-access-token-types",
+        "method": "GET",
+        "comment": "List all hardcoded API token types",
+        "urlPlaceholders": [],
+        "optionalRequestBody": false,
+        "queryParamsRequired": false,
+        "responseType": "HardcodedAccessTokenTypeInstancesTargetSchema",
+        "name": "list",
+        "rawName": "rawList"
+      }
+    ],
+    "namespace": "hardcodedAccessTokenTypes",
+    "resourceClassName": "HardcodedAccessTokenType"
   },
   {
     "jsonApiType": "webhook",

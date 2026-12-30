@@ -394,7 +394,8 @@
             "name",
             "domain",
             "internal_subdomain",
-            "is_public_template"
+            "is_public_template",
+            "visibility"
           ],
           "relationships": []
         },
